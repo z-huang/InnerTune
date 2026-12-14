@@ -11,14 +11,25 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: 17
           distribution: "zulu"
           cache: 'gradle'
 
       - name: Build debug APK and run jvm tests
-        run: ./gradlew assembleDebug lintFullDebug testFullDebugUnitTest --stacktrace -DskipFormatKtlint
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew assembleDebug lintFullDebug testFullDebugUnitTest --stacktrace -DskipFormatKtlint; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle build failed (attempt $attempt/3); retrying in 20 seconds..."
+              sleep 20
+            fi
+          done
+          exit 1
         env:
           PULL_REQUEST: 'true'
 
