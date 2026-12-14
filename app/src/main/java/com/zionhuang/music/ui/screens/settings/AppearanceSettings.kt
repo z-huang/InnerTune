@@ -45,6 +45,7 @@ import com.zionhuang.music.R
 import com.zionhuang.music.constants.DarkModeKey
 import com.zionhuang.music.constants.DefaultOpenTabKey
 import com.zionhuang.music.constants.DynamicThemeKey
+import com.zionhuang.music.constants.AppVisualThemeKey
 import com.zionhuang.music.constants.GridCellSize
 import com.zionhuang.music.constants.GridCellSizeKey
 import com.zionhuang.music.constants.PlayerTextAlignmentKey
@@ -58,6 +59,7 @@ import com.zionhuang.music.ui.component.PreferenceEntry
 import com.zionhuang.music.ui.component.PreferenceGroupTitle
 import com.zionhuang.music.ui.component.SwitchPreference
 import com.zionhuang.music.ui.utils.backToMain
+import com.zionhuang.music.ui.theme.VisualTheme
 import com.zionhuang.music.utils.rememberEnumPreference
 import com.zionhuang.music.utils.rememberPreference
 import me.saket.squiggles.SquigglySlider
@@ -69,6 +71,7 @@ fun AppearanceSettings(
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
     val (dynamicTheme, onDynamicThemeChange) = rememberPreference(DynamicThemeKey, defaultValue = true)
+    val (visualTheme, onVisualThemeChange) = rememberEnumPreference(AppVisualThemeKey, defaultValue = VisualTheme.DEFAULT)
     val (darkMode, onDarkModeChange) = rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
     val (pureBlack, onPureBlackChange) = rememberPreference(PureBlackKey, defaultValue = false)
     val (playerTextAlignment, onPlayerTextAlignmentChange) = rememberEnumPreference(PlayerTextAlignmentKey, defaultValue = PlayerTextAlignment.CENTER)
@@ -184,12 +187,27 @@ fun AppearanceSettings(
             title = stringResource(R.string.theme)
         )
 
-        SwitchPreference(
-            title = { Text(stringResource(R.string.enable_dynamic_theme)) },
+        EnumListPreference(
+            title = { Text(stringResource(R.string.app_theme_style)) },
             icon = { Icon(painterResource(R.drawable.palette), null) },
-            checked = dynamicTheme,
-            onCheckedChange = onDynamicThemeChange
+            selectedValue = visualTheme,
+            onValueSelected = onVisualThemeChange,
+            valueText = {
+                when (it) {
+                    VisualTheme.DEFAULT -> stringResource(R.string.default_)
+                    VisualTheme.IOS_BUBBLE -> stringResource(R.string.ios_bubble_theme)
+                }
+            }
         )
+
+        AnimatedVisibility(visualTheme == VisualTheme.DEFAULT) {
+            SwitchPreference(
+                title = { Text(stringResource(R.string.enable_dynamic_theme)) },
+                icon = { Icon(painterResource(R.drawable.palette), null) },
+                checked = dynamicTheme,
+                onCheckedChange = onDynamicThemeChange
+            )
+        }
 
         EnumListPreference(
             title = { Text(stringResource(R.string.dark_theme)) },

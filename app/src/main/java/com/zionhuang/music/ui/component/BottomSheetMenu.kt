@@ -29,12 +29,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import com.zionhuang.music.ui.utils.top
+import com.zionhuang.music.ui.theme.LocalVisualTheme
+import com.zionhuang.music.ui.theme.VisualTheme
 
 val LocalMenuState = compositionLocalOf { MenuState() }
 
@@ -91,15 +93,21 @@ fun BottomSheetMenu(
         exit = slideOutVertically { it },
         modifier = modifier
     ) {
-        Column(
+        GlassSurface(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
-                .padding(top = 48.dp)
-                .clip(ShapeDefaults.Large.top())
-                .background(background)
+                .padding(top = 48.dp),
+            shape = if (LocalVisualTheme.current == VisualTheme.IOS_BUBBLE) {
+                RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+            } else {
+                ShapeDefaults.Large.top()
+            },
+            color = background,
         ) {
-            state.content(this)
+            Column(Modifier.fillMaxWidth()) {
+                state.content(this)
+            }
         }
     }
 

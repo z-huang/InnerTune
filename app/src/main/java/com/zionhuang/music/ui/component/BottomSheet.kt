@@ -8,7 +8,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.DraggableState
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -32,7 +31,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -49,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import com.zionhuang.music.constants.NavigationBarAnimationSpec
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import com.zionhuang.music.ui.theme.LocalVisualTheme
+import com.zionhuang.music.ui.theme.VisualTheme
 
 /**
  * Bottom Sheet
@@ -91,44 +91,54 @@ fun BottomSheet(
                     }
                 )
             }
-            .clip(
-                RoundedCornerShape(
-                    topStart = if (!state.isExpanded) 16.dp else 0.dp,
-                    topEnd = if (!state.isExpanded) 16.dp else 0.dp
-                )
-            )
-            .background(backgroundColor)
     ) {
-        if (!state.isCollapsed && !state.isDismissed) {
-            BackHandler(onBack = state::collapseSoft)
-        }
+        GlassSurface(
+            modifier = Modifier.fillMaxSize(),
+            shape = RoundedCornerShape(
+                topStart = if (!state.isExpanded) {
+                    if (LocalVisualTheme.current == VisualTheme.IOS_BUBBLE) 28.dp else 16.dp
+                } else {
+                    0.dp
+                },
+                topEnd = if (!state.isExpanded) {
+                    if (LocalVisualTheme.current == VisualTheme.IOS_BUBBLE) 28.dp else 16.dp
+                } else {
+                    0.dp
+                }
+            ),
+            color = backgroundColor,
+        ) {
+            if (!state.isCollapsed && !state.isDismissed) {
+                BackHandler(onBack = state::collapseSoft)
+            }
 
-        if (!state.isCollapsed) {
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        alpha = ((state.progress - 0.25f) * 4).coerceIn(0f, 1f)
-                    },
-                content = content
-            )
-        }
+            if (!state.isCollapsed) {
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            alpha = ((state.progress - 0.25f) * 4).coerceIn(0f, 1f)
+                        },
+                    content = content
+                )
+            }
 
-        if (!state.isExpanded && (onDismiss == null || !state.isDismissed)) {
-            Box(
-                modifier = Modifier
-                    .graphicsLayer {
-                        alpha = 1f - (state.progress * 4).coerceAtMost(1f)
-                    }
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = state::expandSoft
-                    )
-                    .fillMaxWidth()
-                    .height(state.collapsedBound),
-                content = collapsedContent
-            )
+            if (!state.isExpanded && (onDismiss == null || !state.isDismissed)) {
+                Box(
+                    modifier = Modifier
+                        .graphicsLayer {
+                            alpha = 1f - (state.progress * 4).coerceAtMost(1f)
+                        }
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = state::expandSoft
+                        )
+                        .fillMaxWidth()
+                        .height(state.collapsedBound),
+                    content = collapsedContent
+                )
+            }
         }
     }
 }

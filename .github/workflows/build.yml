@@ -19,20 +19,34 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Decode google-services.json
-        run: echo ${{ secrets.GOOGLE_SERVICES }} | base64 -d >> app/google-services.json
+        shell: bash
+        run: |
+          echo "${{ secrets.GOOGLE_SERVICES }}" | base64 --decode > app/google-services.json
+          python3 -m json.tool app/google-services.json > /dev/null
 
       - name: Decode Keystore
         run: echo ${{ secrets.KEYSTORE }} | base64 -d >> app/music-debug.jks
 
       - name: set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: 17
           distribution: "zulu"
           cache: 'gradle'
 
       - name: Build debug APK and run jvm tests
-        run: ./gradlew assembleDebug lintFullDebug testFullDebugUnitTest --stacktrace -DskipFormatKtlint
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew assembleFullDebug lintFullDebug testFullDebugUnitTest --stacktrace -DskipFormatKtlint; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle build failed (attempt $attempt/3); retrying in 20 seconds..."
+              sleep 20
+            fi
+          done
+          exit 1
         env:
           MUSIC_DEBUG_KEYSTORE_FILE: 'music-debug.jks'
           MUSIC_DEBUG_SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}

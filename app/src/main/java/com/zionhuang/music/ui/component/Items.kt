@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
@@ -77,6 +78,8 @@ import com.zionhuang.music.db.entities.Playlist
 import com.zionhuang.music.db.entities.Song
 import com.zionhuang.music.models.MediaMetadata
 import com.zionhuang.music.playback.queues.LocalAlbumRadio
+import com.zionhuang.music.ui.theme.LocalVisualTheme
+import com.zionhuang.music.ui.theme.VisualTheme
 import com.zionhuang.music.utils.joinByBullet
 import com.zionhuang.music.utils.makeTimeString
 import com.zionhuang.music.utils.reportException
@@ -97,9 +100,22 @@ inline fun ListItem(
     thumbnailContent: @Composable () -> Unit,
     trailingContent: @Composable RowScope.() -> Unit = {},
 ) {
+    val isBubbleTheme = LocalVisualTheme.current == VisualTheme.IOS_BUBBLE
+    val listShape = RoundedCornerShape(26.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
+            .then(
+                if (isBubbleTheme) {
+                    Modifier
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .shadow(4.dp, listShape)
+                        .clip(listShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                } else {
+                    Modifier
+                }
+            )
             .height(ListItemHeight)
             .padding(horizontal = 6.dp),
     ) {
@@ -172,7 +188,7 @@ fun GridItem(
     thumbnailRatio: Float = 1f,
     fillMaxWidth: Boolean = false,
 ) {
-    Column(
+    GlassSurface(
         modifier = if (fillMaxWidth) {
             modifier
                 .padding(12.dp)
@@ -181,28 +197,40 @@ fun GridItem(
             modifier
                 .padding(12.dp)
                 .width(GridThumbnailHeight * thumbnailRatio)
-        }
+        },
+        shape = if (LocalVisualTheme.current == VisualTheme.IOS_BUBBLE) {
+            MaterialTheme.shapes.large
+        } else {
+            RoundedCornerShape(20.dp)
+        },
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
-        BoxWithConstraints(
-            contentAlignment = Alignment.Center,
-            modifier = if (fillMaxWidth) {
-                Modifier.fillMaxWidth()
-            } else {
-                Modifier.height(GridThumbnailHeight)
-            }
-                .aspectRatio(thumbnailRatio)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(6.dp)
         ) {
-            thumbnailContent()
-        }
+            BoxWithConstraints(
+                contentAlignment = Alignment.Center,
+                modifier = if (fillMaxWidth) {
+                    Modifier.fillMaxWidth()
+                } else {
+                    Modifier.height(GridThumbnailHeight)
+                }
+                    .aspectRatio(thumbnailRatio)
+            ) {
+                thumbnailContent()
+            }
 
-        Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
-        title()
+            title()
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            badges()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                badges()
 
-            subtitle()
+                subtitle()
+            }
         }
     }
 }
