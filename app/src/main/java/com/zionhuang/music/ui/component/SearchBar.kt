@@ -5,6 +5,8 @@ package com.zionhuang.music.ui.component
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -57,7 +59,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.key.Key
@@ -80,6 +84,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
 import com.zionhuang.music.constants.AppBarHeight
+import com.zionhuang.music.ui.theme.LocalVisualTheme
+import com.zionhuang.music.ui.theme.VisualTheme
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -184,7 +190,7 @@ fun SearchBar(
 
         Surface(
             shape = animatedShape,
-            color = colors.containerColor,
+            color = colors.containerColor.copy(alpha = 0.72f + 0.28f * animationProgress),
             contentColor = contentColorFor(colors.containerColor),
             tonalElevation = tonalElevation,
             modifier = Modifier
@@ -194,6 +200,17 @@ fun SearchBar(
                     end = endPadding
                 )
                 .size(width = width, height = height)
+                .then(
+                    if (LocalVisualTheme.current == VisualTheme.IOS_BUBBLE) {
+                        Modifier.shadow(4.dp, animatedShape)
+                    } else {
+                        Modifier
+                    }
+                )
+                .border(
+                    BorderStroke(1.dp, Color.White.copy(alpha = 0.2f * (1f - animationProgress))),
+                    animatedShape
+                )
         ) {
             Column {
                 SearchBarInputField(

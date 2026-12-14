@@ -23,6 +23,7 @@ android {
     buildToolsVersion = "35.0.0"
     defaultConfig {
         applicationId = "com.zionhuang.music"
+        resValue("string", "app_name", "ROMANCE")
         minSdk = 24
         targetSdk = 35
         versionCode = 26
