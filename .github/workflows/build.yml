@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           for attempt in 1 2 3; do
-            if ./gradlew assembleDebug lintFullDebug testFullDebugUnitTest --stacktrace -DskipFormatKtlint; then
+            if ./gradlew assembleFullDebug lintFullDebug testFullDebugUnitTest --stacktrace -DskipFormatKtlint; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
